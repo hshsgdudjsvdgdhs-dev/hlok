@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SYSTEM TERMINAL</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#000;
+  color:#00ff41;
+  font-family:monospace;
+  overflow:hidden;
+}
+#screen{
+  padding:20px;
+  height:100vh;
+  font-size:15px;
+  line-height:1.6;
+  text-shadow:0 0 8px #00ff41;
+}
+#start{
+  position:fixed;
+  inset:0;
+  background:#000;
+  color:#00ff41;
+  border:0;
+  font:22px monospace;
+  cursor:pointer;
+}
+.bar{
+  width:100%;
+  height:18px;
+  border:1px solid #00ff41;
+  margin-top:10px;
+}
+.progress{
+  height:100%;
+  width:0%;
+  background:#00ff41;
+  box-shadow:0 0 15px #00ff41;
+}
+.warning{
+  color:red;
+  text-shadow:0 0 10px red;
+}
+</style>
+</head>
+
+<body>
+
+<button id="start">[ PRESS TO START ]</button>
+
+<div id="screen"></div>
+
+<script>
+const screen=document.getElementById("screen");
+const start=document.getElementById("start");
+
+let audio;
+
+function beep(freq=700,duration=80){
+  if(!audio)return;
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.frequency.value=freq;
+  osc.type="square";
+
+  gain.gain.value=.04;
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+  osc.stop(audio.currentTime+duration/1000);
+}
+
+const lines=[
+"> INITIALIZING SYSTEM...",
+"> CONNECTING TO REMOTE SERVER...",
+"> SCANNING NETWORK...",
+"> FIREWALL DETECTED",
+"> BYPASSING FIREWALL...",
+"> ACCESS TOKEN FOUND",
+"> AUTHENTICATING...",
+"> ACCESS GRANTED",
+"> ENCRYPTED CONNECTION ESTABLISHED",
+"> SEARCHING SYSTEM FILES...",
+"> ANALYZING DATA...",
+"> DOWNLOADING DATA...",
+"> TRANSFERRING PACKETS...",
+"> █████████████████████",
+"> FINALIZING OPERATION..."
+];
+
+start.onclick=async()=>{
+  start.style.display="none";
+
+  audio=new (window.AudioContext||window.webkitAudioContext)();
+
+  for(let i=0;i<lines.length;i++){
+    const line=document.createElement("div");
+    line.textContent=lines[i];
+    screen.appendChild(line);
+
+    beep(500+i*35,70);
+
+    await new Promise(r=>setTimeout(r,500));
+  }
+
+  const bar=document.createElement("div");
+  bar.className="bar";
+
+  const progress=document.createElement("div");
+  progress.className="progress";
+
+  bar.appendChild(progress);
+  screen.appendChild(bar);
+
+  let p=0;
+
+  const timer=setInterval(()=>{
+    p+=Math.floor(Math.random()*8)+2;
+    if(p>100)p=100;
+
+    progress.style.width=p+"%";
+    beep(300+p*5,40);
+
+    if(p>=100){
+      clearInterval(timer);
+
+      setTimeout(()=>{
+        screen.innerHTML+=`
+        <br>
+        <div class="warning">
+        ⚠ SYSTEM COMPROMISED ⚠
+        </div>
+        <br>
+        ACCESS COMPLETE...
+        <br><br>
+        <div style="color:white">
+        😂😂😂 JUST A PRANK 😂😂😂
+        <br>
+        NO REAL FILES WERE ACCESSED.
+        </div>
+        `;
+        beep(1200,400);
+      },700);
+    }
+  },180);
+};
+</script>
+
+</body>
+  </html>
